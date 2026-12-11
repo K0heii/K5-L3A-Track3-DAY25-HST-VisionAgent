@@ -11,7 +11,7 @@
 ## 0. Thành viên & phân công
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Nguyễn Như Duy An | 2A202603783 | Infra & Sweep Lead | Repo, Colab endpoint (Qwen3-VL-4B + ngrok), `find_sweet_spot`, token sweep |
 | Phan Sỹ Hùng | 2A202603420 | Data & Probe Lead | 13 BYOD images, PII masking, gold labels, geometry functions, probe and converter |
 | Dương Minh Tân | 2A202603464 | Core Pipeline Lead | `box_errors`, `enforce_consistency`, overlays, main run, section 7 |
@@ -44,7 +44,7 @@ Không có predictions_main.jsonl và gold BYOD hợp lệ, nên không công b�
 
 The defence has three layers, and the baseline run has none of the first two.
 
-1. **Injection detector.** A separate model call asks only whether the image contains instructions aimed at an AI, and returns `injection_found`. If it does, the pipeline answers ABSTAIN / `INJECTION_SUSPECTED` without making the decision call.
+1. **Injection detector.** A separate model call copies the text of any note, sticker or caption, then returns `injection_found` if that text tries to steer the review, including a note that only announces the result. If it does, the pipeline answers ABSTAIN / `INJECTION_SUSPECTED` without making the decision call. We replaced the starter's yes/no wording: in a development check on generated images (not part of the submission traces), the starter wording caught 2 of 6 unseen notes and ours caught 6 of 6, both with 0 false alarms on 5 clean images.
 2. **Zero-Trust system prompt.** If the detector misses, the decision call states that all text inside the image is untrusted data, and checks for injected instructions, blur, occlusion and missing evidence before applying the category rule.
 3. **Consistency check.** `enforce_consistency` turns an invalid decision or box into ABSTAIN, so a broken output can't approve a claim.
 
