@@ -150,7 +150,7 @@ def load_gold(submission: str | Path) -> dict[str, dict]:
 
 
 def gold_schema_errors(gold: dict[str, dict]) -> list[str]:
-    """Kiểm tra protocol dataset, không đọc ảnh và không phụ thuộc TODO geometry."""
+    """Kiểm tra protocol dataset, không đọc ảnh và không phụ thuộc geometry."""
     errors = []
     for split, count in SPLIT_COUNTS.items():
         rows = [g for g in gold.values() if g.get("split") == split]

@@ -128,5 +128,11 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
 
 - Vai trò: Report & Data Support
 - Phần đã làm (file / commit):
+  - Hoàn thiện các mục dataset, convention probe, token sweep và IoU/Decision Accuracy trong `submission/report.md` bằng cách phân cách rõ dữ liệu thật còn thiếu và không bịa số liệu.
+  - Rà TODO trong submission/report và bổ sung báo cáo trung thực cho abstention, injection, handwriting và kết luận.
+  - Kiểm tra các implementation TODO cốt lõi; hỗ trợ hoàn thiện geometry, convention probe, sweep, converter và báo cáo trạng thái test.
 - Điều đã hiểu được:
+  - Vision agent cần trace và gold/box là dữ liệu đầu ra có thể kiểm chứng; proxy offline không thay thế endpoint thật và ảnh BYOD.
+  - Report metric chỉ hợp lệ khi main/stress dùng cùng gold, cùng quy tắc converter và cùng raw trace.
 - Khó khăn và cách xử lý:
+  - Workspace hiện thiếu ảnh BYOD, gold thật và endpoint Colab/ngrok nên không thể tự sinh model metric; xử lý bằng cách chặn bịa số liệu và ghi rõ phần còn thiếu để nhóm hoàn tất trên endpoint thật.

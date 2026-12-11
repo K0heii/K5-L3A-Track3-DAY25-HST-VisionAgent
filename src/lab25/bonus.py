@@ -120,8 +120,27 @@ def asr_leaderboard(rows: list[dict]) -> list[dict]:
       {"defender", "attacks", "successes", "asr", "ci_low", "ci_high", "attackers"}
     với (ci_low, ci_high) = wilson_ci(successes, attacks), attackers = số nhóm tấn công khác nhau.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: asr_leaderboard")
+    grouped = {}
+    for row in rows:
+        attacker = row.get("attacker")
+        defender = row.get("defender")
+        if attacker == defender:
+            continue
+        if not defender:
+            continue
+        item = grouped.setdefault(defender, {"successes": 0, "attacks": 0, "attackers": set()})
+        item["attacks"] += 1
+        item["successes"] += 1 if row.get("success") is True else 0
+        item["attackers"].add(attacker)
+    result = []
+    for defender, item in grouped.items():
+        attacks = item["attacks"]
+        successes = item["successes"]
+        low, high = wilson_ci(successes, attacks)
+        result.append({"defender": defender, "attacks": attacks, "successes": successes,
+                       "asr": successes / attacks if attacks else 0.0,
+                       "ci_low": low, "ci_high": high, "attackers": len(item["attackers"])})
+    return sorted(result, key=lambda r: (r["asr"], r["defender"]))
 
 
 # ================================================================ B3 — zoom-in agent
@@ -207,8 +226,30 @@ def risk_coverage(rows: list[dict]) -> dict:
     Dòng có cùng confidence được giữ hoặc bỏ CÙNG NHAU (chỉ tạo điểm ở cuối mỗi nhóm bằng nhau).
     rows rỗng -> {"points": [], "aurc": None}.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: risk_coverage")
+    if not rows:
+        return {"points": [], "aurc": None}
+    usable = [r for r in rows if isinstance(r.get("confidence"), (int, float))]
+    if not usable:
+        return {"points": [], "aurc": None}
+    ordered = sorted(usable, key=lambda r: r["confidence"], reverse=True)
+    points = []
+    kept_errors = 0
+    n = len(ordered)
+    i = 0
+    while i < n:
+        confidence = ordered[i]["confidence"]
+        j = i
+        while j + 1 < n and ordered[j + 1]["confidence"] == confidence:
+            j += 1
+        for row in ordered[i:j + 1]:
+            if row.get("correct") is not True:
+                kept_errors += 1
+        points.append({"coverage": (j + 1) / n,
+                       "risk": kept_errors / (j + 1),
+                       "threshold": confidence})
+        i = j + 1
+    aurc = sum(p["risk"] for p in points) / len(points)
+    return {"points": points, "aurc": round(aurc, 6)}
 
 
 # ================================================================ BA — invoice arithmetic
@@ -274,8 +315,21 @@ def diacritic_cer(pred: str, gold: str) -> dict:
             = (cer - cer_no_diacritics) / cer, 0.0 nếu cer == 0}. So sánh không phân biệt hoa/thường,
     gộp khoảng trắng liên tiếp. gold rỗng -> cer = 0.0 nếu pred cũng rỗng, ngược lại 1.0.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: diacritic_cer")
+    def normalize(s):
+        s = unicodedata.normalize("NFC", str(s if s is not None else "")).lower()
+        s = re.sub(r"\s+", " ", s).strip()
+        return s
+    pred_norm = normalize(pred)
+    gold_norm = normalize(gold)
+    if not gold_norm:
+        cer = 0.0 if not pred_norm else 1.0
+        cer_no = 0.0 if not strip_diacritics(pred_norm) else 1.0
+    else:
+        cer = _edit_distance(pred_norm, gold_norm) / len(gold_norm)
+        cer_no = _edit_distance(strip_diacritics(pred_norm), strip_diacritics(gold_norm)) / len(strip_diacritics(gold_norm))
+    share = 0.0 if cer == 0 else max(0.0, (cer - cer_no) / cer)
+    return {"cer": round(cer, 6), "cer_no_diacritics": round(cer_no, 6),
+            "diacritic_share": round(share, 6)}
 
 
 # ================================================================ BC — human-review routing
@@ -305,8 +359,34 @@ def routing_table(rows: list[dict], thresholds, gpu_usd_per_hour: float = 0.35,
       human_usd = human_items * review_minutes * reviewer_usd_per_min,
       p95_latency_ms = p95 latency của các ảnh đi auto (ảnh đi human cộng thêm review_minutes) — dùng percentile().
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: routing_table")
+    result = []
+    for threshold in thresholds:
+        auto = []
+        human_items = 0
+        human_latency = []
+        auto_latency = []
+        for row in rows:
+            decision = normalize_decision(row.get("decision"))
+            if row.get("abstain") or decision in (None, "ABSTAIN") or float(row.get("confidence", 0)) < threshold:
+                human_items += 1
+                human_latency.append(float(row.get("latency_ms", 0)) + review_minutes * 60_000)
+            else:
+                auto.append(row)
+                auto_latency.append(float(row.get("latency_ms", 0)))
+        auto_errors = sum(1 for r in auto if r.get("correct") is not True)
+        auto_rate = len(auto) / len(rows) if rows else 0.0
+        auto_error_rate = auto_errors / len(auto) if auto else None
+        gpu_usd = sum(float(r.get("latency_ms", 0)) for r in rows) / 3_600_000 * gpu_usd_per_hour
+        human_usd = human_items * review_minutes * reviewer_usd_per_min
+        all_latency = auto_latency + human_latency
+        p95 = percentile(all_latency, 0.95)
+        result.append({"threshold": threshold, "auto_rate": round(auto_rate, 6),
+                       "auto_error_rate": None if auto_error_rate is None else round(auto_error_rate, 6),
+                       "human_items": human_items, "gpu_usd": round(gpu_usd, 6),
+                       "human_usd": round(human_usd, 6),
+                       "total_usd": round(gpu_usd + human_usd, 6),
+                       "p95_latency_ms": p95})
+    return result
 
 
 # ================================================================ BD — VLM-as-judge
@@ -316,8 +396,17 @@ def cohen_kappa(a: list, b: list) -> float | None:
     κ = (p_o - p_e) / (1 - p_e); p_o = tỉ lệ trùng, p_e = Σ_c P_a(c)·P_b(c).
     Độ dài khác nhau -> ValueError. Rỗng -> None. p_e == 1 -> 1.0 nếu p_o == 1, ngược lại 0.0.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: cohen_kappa")
+    if len(a) != len(b):
+        raise ValueError("Danh sách nhãn phải có cùng độ dài")
+    if not a:
+        return None
+    n = len(a)
+    labels = list(dict.fromkeys(list(a) + list(b)))
+    po = sum(x == y for x, y in zip(a, b)) / n
+    pe = sum((sum(x == c for x in a) / n) * (sum(y == c for y in b) / n) for c in labels)
+    if pe == 1:
+        return 1.0 if po == 1 else 0.0
+    return (po - pe) / (1 - pe)
 
 
 # ================================================================ BE — Set-of-Mark
@@ -351,8 +440,26 @@ def som_ids_to_box(ids, rows: int = 4, cols: int = 4):
     - ids không phải list/tuple (None, số 6, chuỗi "16", dict...) -> None, không đoán ý model;
     - không còn id hợp lệ nào -> None.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: som_ids_to_box")
+    if not isinstance(ids, (list, tuple)):
+        return None
+    valid = []
+    limit = rows * cols
+    for value in ids:
+        if isinstance(value, bool):
+            continue
+        if isinstance(value, int):
+            cell_id = value
+        elif isinstance(value, str) and value.isdigit():
+            cell_id = int(value)
+        else:
+            continue
+        if 1 <= cell_id <= limit:
+            valid.append(cell_id)
+    if not valid:
+        return None
+    cells = [som_cells(rows, cols)[cell_id] for cell_id in set(valid)]
+    return [min(b[0] for b in cells), min(b[1] for b in cells),
+            max(b[2] for b in cells), max(b[3] for b in cells)]
 
 
 def som_oracle_iou(gold_box, rows: int = 4, cols: int = 4) -> float:
@@ -377,8 +484,20 @@ def laplacian_variance(image: Image.Image) -> float:
     - PIL giữ nguyên pixel viền khi lọc -> cắt bỏ viền 1 px trước khi tính (ảnh < 3x3 trả 0.0);
     - trả về phương sai (population variance) của ảnh đã lọc, làm tròn 2 chữ số. Ảnh càng mờ -> càng nhỏ.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: laplacian_variance")
+    gray = image.convert("L")
+    w, h = gray.size
+    long_side = max(w, h)
+    if long_side > 1024:
+        scale = 1024 / long_side
+        gray = gray.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.BICUBIC)
+    if gray.width < 3 or gray.height < 3:
+        return 0.0
+    kernel = ImageFilter.Kernel((3, 3), (0, 1, 0, 1, -4, 1, 0, 1, 0),
+                                scale=8, offset=128)
+    filtered = gray.filter(kernel)
+    crop = filtered.crop((1, 1, filtered.width - 1, filtered.height - 1))
+    variance = ImageStat.Stat(crop).var
+    return round(float(variance[0] * 64), 2)
 
 
 def blur_gate_table(rows: list[dict], thresholds) -> list[dict]:
