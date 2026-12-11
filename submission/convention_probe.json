@@ -39,7 +39,7 @@
     {
       "image_id": "probe_damage",
       "category": "damage",
-      "trace_id": "e10f6a2a481e4e85",
+      "trace_id": "531d5dce6fe84a0d",
       "img_w": 544,
       "img_h": 704,
       "raw_box": [
@@ -65,7 +65,7 @@
     {
       "image_id": "probe_invoice",
       "category": "invoice",
-      "trace_id": "76c51ba173564236",
+      "trace_id": "b1a6ab520a604c5c",
       "img_w": 480,
       "img_h": 800,
       "raw_box": [
@@ -91,7 +91,7 @@
     {
       "image_id": "probe_pod",
       "category": "pod",
-      "trace_id": "8bf37d97c12c47fe",
+      "trace_id": "b56f55e094644470",
       "img_w": 544,
       "img_h": 704,
       "raw_box": [
