@@ -12,10 +12,10 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | Nguyễn Như Duy An | 2A202603783 | Infra & Sweep Lead | Chủ repo (fork, mời collaborator); host Colab (Qwen3-VL-4B + ngrok), giữ endpoint; `sweep.find_sweet_spot`; Bước 4 `token_sweep.csv`; giữ "baton" ghi `raw_traces.jsonl` |
-| 2 | Phan Sỹ Hùng | 2A202603420 | Data & Probe Lead | 13 ảnh BYOD, che PII, gán nhãn `gold.jsonl` (Bước 1); `geometry.iou / prediction_errors / wilson_ci`; `probe.py` + `converter.py` (Bước 3) |
+| 2 | Phan Sỹ Hùng | 2A202603420 | Data & Probe Lead | 13 ảnh BYOD, che PII, gán nhãn `gold.jsonl` (Bước 1); chạy `probe` trên bộ ảnh cuối (Bước 3) |
 | 3 | Dương Minh Tân | 2A202603464 | Core Pipeline Lead | `geometry.box_errors` (CP1); `enforce_consistency`; `overlay.py`; chạy main + overlays (Bước 5–6); viết mục 7 report (ca chữ viết tay) |
 | 4 | Lưu Nguyễn Chí Đức (trưởng nhóm) | 2A202603923 | Stress Test & QA Lead | `group_info.json`; `DEFENDED_SYSTEM_PROMPT`; chạy stress (Bước 7); viết report mục 0, 5, 6, 8; rà soát và nộp |
-| 5 | Dương Thị Huệ | 2A202603430 | Report & Data Support | Hỗ trợ Hùng che PII + `prepare_images.py` (CP1); viết report mục 1–4 (dataset, probe, sweep, IoU/Decision); rà soát report hết TODO |
+| 5 | Dương Thị Huệ | 2A202603430 | Report & Data Support | `geometry.iou / prediction_errors / wilson_ci`; `probe.py` + `converter.py`; viết report mục 1–4 (dataset, probe, sweep, IoU/Decision) |
 
 Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và mục 0, 5, 6, 8 của report. Report & Data Support (Huệ) viết mục 1–4.
 
@@ -145,9 +145,18 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
 ## LuuNguyenChiDuc-2A202603923
 
 - Vai trò: Stress Test & QA Lead
-- Phần đã làm (file / commit): `submission/group_info.json`; `DEFENDED_SYSTEM_PROMPT` and `INJECTION_CHECK_USER_PROMPT` in `src/lab25/prompts.py`; bonus B1 `evidence_aligned` in `src/lab25/bonus.py`; `submission/report.md` section 0 and the defence description in section 6.
+- Phần đã làm (file / commit):
+  - `submission/group_info.json`, `DEFENDED_SYSTEM_PROMPT`, bonus B1 function and report sections 0 and 6 (`4db10ea`).
+  - `INJECTION_CHECK_USER_PROMPT`: the detector now copies a note's text before judging it (`8957cb7`).
+  - Stress run (`predictions_stress.jsonl`, overlays), bonus B1 run in `bonus/`, report sections 5, 6 and 8, final review.
 - Điều đã hiểu được:
+  - Text inside an image is data and never an instruction, but saying so in the system prompt did not stop several notes in development tests. A separate detector call did most of the work.
+  - A passing number can come from code and not the model: on the mug image the model answered REJECT, and the box check turned it into a refusal.
+  - ASR was 0/3 both with and without the defence, so this set cannot show the defence helps. It does show a cost: the correct decision is lost on all three attacked images.
+  - Detecting an injection is not the same as locating it: all three notes were flagged, but the boxes covered only the text, so aligned IoU stayed under 0.3.
 - Khó khăn và cách xử lý:
+  - The starter detector wording missed notes. Changed it to quote the note first, then checked it on notes not used for tuning (2/6 before, 6/6 after).
+  - Report sections had been filled with "no data" text before the images and runs existed. Rewrote sections 5, 6 and 8 from the traced results.
 
 ## DuongThiHue-2A202603430
 
