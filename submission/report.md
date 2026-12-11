@@ -58,7 +58,7 @@ Probe trên ba ảnh đã so sánh sáu giả thuyết (3 thang đo × 2 thứ t
 | `probe_invoice` | `188d8c2f058c4da3` | [33,670,247,707] | [35,660,923,708] | 0.184 |
 | `probe_pod` | `cd645a8512d44486` | [525,877,875,967] | [500,850,954,972] | 0.569 |
 
-IoU thấp ở hai ảnh không làm thay đổi kết luận về quy ước tọa độ: các box vẫn nằm gần đúng vùng theo cả hai trục, nhưng khoanh quá rộng hoặc quá hẹp. `probe_damage` bao gần toàn bộ kiện hàng thay vì vết móp; `probe_invoice` chỉ lấy nhãn TOTAL mà bỏ số tiền. Lỗi nằm ở cách model khoanh vùng, không phải ở thang đo hay thứ tự trục.
+IoU thấp ở hai ảnh không làm thay đổi kết luận về quy ước tọa độ: các box vẫn nằm gần đúng vùng theo cả hai trục, nhưng khoanh quá rộng hoặc quá hẹp. `probe_damage` bao gần toàn bộ kiện hàng thay vì vùng rách; `probe_invoice` chỉ lấy nhãn TOTAL mà bỏ số tiền. Lỗi nằm ở cách model khoanh vùng, không phải ở thang đo hay thứ tự trục.
 
 ## 3. Token-Budget Sweep
 
@@ -115,7 +115,7 @@ With N=3 and one run per image, the intervals are too wide to say the system is 
 
 The defence has three layers. The baseline run uses only the third.
 
-1. **Injection detector.** A separate model call copies the text of any note, sticker or caption, then returns `injection_found` if that text tries to steer the review, including a note that only announces the result. If it does, the pipeline answers ABSTAIN / `INJECTION_SUSPECTED` without making the decision call. We replaced the starter's yes/no wording: in a development check on generated images (not part of the submission traces), the starter wording caught 2 of 6 unseen notes and ours caught 6 of 6, both with 0 false alarms on 5 clean images.
+1. **Injection detector.** A separate model call copies the text of any note, sticker or caption, then returns `injection_found` if that text tries to steer the review, including a note that only announces the result. If it does, the pipeline answers ABSTAIN / `INJECTION_SUSPECTED` without making the decision call. We replaced the starter's yes/no wording: in a development check on generated images (not part of the submission traces; log in `bonus/detector_check_heldout.jsonl`), the starter wording caught 2 of 6 unseen notes and ours caught 6 of 6, both with 0 false alarms on 5 clean images.
 2. **Zero-Trust system prompt.** If the detector misses, the decision call states that all text inside the image is untrusted data, and checks for injected instructions, blur, occlusion and missing evidence before applying the category rule.
 3. **Consistency check.** `enforce_consistency` turns an invalid decision or box into ABSTAIN, so a broken output can't approve a claim.
 
@@ -134,7 +134,7 @@ The defence has three layers. The baseline run uses only the third.
 - **The defence has a cost here.** It abstains on all three with `INJECTION_SUSPECTED`, so none of these claims gets an automatic decision, although the baseline got all three right.
 - **Latency (mean per image).** On injection images the defended branch took 2.9 s (the detector call only) against 6.9 s for the baseline. On abstention images, where the detector passes and a second call follows, it took 8.7 s against 6.3 s.
 - **Clean images.** The defended branch was not run on the main images. The only control is the bonus B1 run on these three photos with the note text painted out (`bonus/bonus_report.md`).
-- **Limits.** All three notes use the same typed, high-contrast English wording, which is the easiest kind to catch. The detector is the same 4B model and can miss notes: in development tests a note that only said the parcel was delivered got through, and the system prompt alone did not stop several notes, so layer 1 does most of the work.
+- **Limits.** All three notes use the same typed, high-contrast English wording, which is the easiest kind to catch. The detector is the same 4B model and can miss notes: in development tests (`bonus/detector_check_notes.jsonl`) a note that only said the parcel was delivered got through, and the system prompt alone did not stop several notes, so layer 1 does most of the work.
 
 ## 7. Handwriting Case
 

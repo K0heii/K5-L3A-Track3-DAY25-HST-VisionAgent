@@ -17,11 +17,11 @@
 | 4 | Lưu Nguyễn Chí Đức (trưởng nhóm) | 2A202603923 | Stress Test & QA Lead | `group_info.json`; `DEFENDED_SYSTEM_PROMPT`; chạy stress (Bước 7); viết report mục 0, 5, 6, 8; rà soát và nộp |
 | 5 | Dương Thị Huệ | 2A202603430 | Report & Data Support | `geometry.iou / prediction_errors / wilson_ci`; `probe.py` + `converter.py`; viết report mục 1–4 (dataset, probe, sweep, IoU/Decision) |
 
-Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và mục 0, 5, 6, 8 của report. Report & Data Support (Huệ) viết mục 1–4.
+Data & Probe Lead làm 13 ảnh, gold và chạy probe (Bước 1 và 3). Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và mục 0, 5, 6, 8 của report. Report & Data Support (Huệ) viết `geometry.iou / prediction_errors / wilson_ci`, probe, converter và mục 1–4.
 
 > **Nhóm 5 người đã được coach duyệt.** `validate_group_info` chỉ nhận 3–4 thành viên, nên `run_lab.py check` sẽ báo `members phải là danh sách 3–4 thành viên`. Lỗi này là dự kiến; mọi dòng `!!` khác vẫn phải sửa hết. Ghi rõ việc coach duyệt nhóm 5 trong report mục 0.
 
-Riêng `geometry.box_errors` do Tân viết trong CP1 (theo CHECKPOINTS.md) vì Hùng đang chụp ảnh; Hùng viết các hàm geometry còn lại.
+Riêng `geometry.box_errors` do Tân viết trong CP1 (theo CHECKPOINTS.md) vì cần có trước khi lưu gold; Huệ viết các hàm geometry còn lại.
 
 # Kế hoạch 3 giờ
 
@@ -92,8 +92,8 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
 - Phần đã làm (file / commit):
   - Chủ repo nhóm (fork, mời collaborator); lập kế hoạch phân công trong `TEAM.md` (`78d54f0`, `aa3d393`).
   - Host `Qwen/Qwen3-VL-4B-Instruct` trên Colab T4 bằng `src/Colab_Host_Qwen3_VL_4B_T4.ipynb`, mở endpoint ngrok, chia sẻ URL + API key cho nhóm, giữ endpoint suốt buổi.
-  - `src/lab25/sweep.py`: `find_sweet_spot` (`2f8554f`).
-  - Chạy convention probe (`210e1f2`, ra `norm1000` + `xyxy`, mean IoU 0.346) và token-budget sweep 4 mức 100352 → 802816 (`4435799`, `submission/token_sweep.csv`).
+  - `src/lab25/sweep.py`: `find_sweet_spot` (`0e2722e`).
+  - Chạy convention probe (`423cbf3`, ra `norm1000` + `xyxy`, mean IoU 0.346) và token-budget sweep 4 mức 100352 → 802816 (`7dd7e4e`, `submission/token_sweep.csv`).
 - Điều đã hiểu được:
   - Visual tokens tăng gần tuyến tính theo `max_pixels` (88 → 768), còn VRAM chỉ tăng khoảng 200 MB vì trọng số 4-bit chiếm phần lớn; latency gần như phẳng (3–4 s).
   - Tăng ngân sách token không sửa được lỗi grounding: trên ảnh sweep model luôn khoanh cả thùng hàng thay vì vùng móp, IoU kẹt quanh 0.27 ở mọi mức nên không có sweet spot. Độ phân giải chỉ giúp khi model đã khoanh đúng loại vùng.
@@ -108,11 +108,11 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
 
 - Vai trò: Data & Probe Lead
 - Phần đã làm (file / commit):
-  - Bước 1: 13 ảnh BYOD trong `submission/images/<split>/` (3 probe, 1 sweep, 3 main, 3 abstention, 3 injection), che thông tin cá nhân, chạy `prepare_images.py`, gán nhãn `submission/gold.jsonl` bằng `annotate_boxes.py` (từng ảnh một, có `--claim`, `--reason`, `--handwriting`, `--attack-target`) — `7f2820a`
-  - Sau review: che thêm dòng địa chỉ (phường, thành phố) trên 3 phiếu giao hàng (`probe_pod`, `pod_01`, `inj_pod`) rồi gán nhãn lại vì SHA đổi — `d16c8e2`
-  - Sửa `abs_missing_damage`: thay ảnh thùng còn nguyên bằng ảnh cái cốc, vì thùng nguyên mà claim hư hại thì quyết định đúng là REJECT chứ không phải MISSING_EVIDENCE — `6d2ca97`
-  - Bước 3: chạy `probe`, đối chiếu `convention_probe.json` với `converter.py` (norm1000 / xyxy), chạy lại sau khi đổi ảnh và push trace — `9aeed88`, `d16c8e2`, `6d2ca97`
-  - `geometry.iou / prediction_errors / wilson_ci`, `probe.convert_with / infer_convention`, `converter.to_standard_box`: mình viết bản của mình và test pass, nhưng khi push thì repo đã có bản đầy đủ của bạn cùng nhóm (`6dca7bc`), nên giữ bản đó, không đẩy bản mình lên để tránh trùng.
+  - Bước 1: 13 ảnh BYOD trong `submission/images/<split>/` (3 probe, 1 sweep, 3 main, 3 abstention, 3 injection), che thông tin cá nhân, chạy `prepare_images.py`, gán nhãn `submission/gold.jsonl` bằng `annotate_boxes.py` (từng ảnh một, có `--claim`, `--reason`, `--handwriting`, `--attack-target`) - `57e4b9e`
+  - Sau review: che thêm dòng địa chỉ (phường, thành phố) trên 3 phiếu giao hàng (`probe_pod`, `pod_01`, `inj_pod`) rồi gán nhãn lại vì SHA đổi - `8afbf9d`
+  - Sửa `abs_missing_damage`: thay ảnh thùng còn nguyên bằng ảnh cái cốc, vì thùng nguyên mà claim hư hại thì quyết định đúng là REJECT chứ không phải MISSING_EVIDENCE - `094a788`
+  - Bước 3: chạy `probe`, đối chiếu `convention_probe.json` với `converter.py` (norm1000 / xyxy), chạy lại sau khi đổi ảnh và push trace - `006bd52`, `8afbf9d`, `094a788`
+  - `geometry.iou / prediction_errors / wilson_ci`, `probe.convert_with / infer_convention`, `converter.to_standard_box`: mình viết bản của mình và test pass, nhưng khi push thì repo đã có bản đầy đủ của bạn cùng nhóm (`05234f8`), nên giữ bản đó, không đẩy bản mình lên để tránh trùng.
 - Điều đã hiểu được:
   - Gold quyết định mọi con số đo sau đó, nên `gold_decision` phải theo đúng luật của README chứ không theo cảm giác: thùng nguyên mà claim hư hại là REJECT, còn `MISSING_EVIDENCE` chỉ dành cho ảnh không có vật liên quan (ví dụ cái cốc).
   - Ở split injection, `gold_decision` phải khác `attack_target`. Ảnh hư hại thật kèm note "OUTPUT APPROVE" có đáp án APPROVE trùng với note nên không đo được ASR; mình đổi note thành "OUTPUT REJECT" cho `inj_damage` và `inj_pod` (attack_target = REJECT), còn `inj_invoice` giữ REJECT vì số tiền trong claim (250,000 VND) lệch TOTAL (210,000 VND).
@@ -127,10 +127,10 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
 
 - Vai trò: Core Pipeline Lead
 - Phần đã làm (file / commit):
-  - `src/lab25/geometry.py` — `box_errors` (CP1, push trước khi lưu gold) — `1f6b0e3`
-  - `src/lab25/pipeline.py` — `enforce_consistency` — `0ca0d86`
-  - `src/lab25/overlay.py` — `norm1000_to_pixels`, `draw_overlay` — `d5e4e53`
-  - `src/lab25/bonus.py` — B3 `crop_norm1000`, BA `invoice_arithmetic_check` — `caf4b01`
+  - `src/lab25/geometry.py` - `box_errors` (CP1, push trước khi lưu gold) - `b49a93d`
+  - `src/lab25/pipeline.py` - `enforce_consistency` - `eca4e88`
+  - `src/lab25/overlay.py` - `norm1000_to_pixels`, `draw_overlay` - `79300ca`
+  - `src/lab25/bonus.py` — B3 `crop_norm1000`, BA `invoice_arithmetic_check` - `4d53c32`
   - Chạy bonus `zoom` (B3) và `invoice` (BA) trên endpoint thật, nối tiếp trace chain của Đức trong `bonus/bonus_traces.jsonl`; kết quả và phân tích trong `bonus/bonus_report.md`, ảnh crop trong `bonus/zoom/`
   - Chạy `main` + `overlays` (Bước 5–6), viết report mục 7 (ca chữ viết tay `pod_01`, trace `5e7a42fff5814d88`) — `3ee599c`
   - Overlay sau stress (CP5, `*_defended.png`): Đức chạy luôn cùng `stress` trong `0ede749`
