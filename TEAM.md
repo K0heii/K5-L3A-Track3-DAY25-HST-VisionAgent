@@ -108,8 +108,20 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
 
 - Vai trò: Data & Probe Lead
 - Phần đã làm (file / commit):
+  - Bước 1: 13 ảnh BYOD trong `submission/images/<split>/` (3 probe, 1 sweep, 3 main, 3 abstention, 3 injection), che thông tin cá nhân, chạy `prepare_images.py`, gán nhãn `submission/gold.jsonl` bằng `annotate_boxes.py` (từng ảnh một, có `--claim`, `--reason`, `--handwriting`, `--attack-target`) — `7f2820a`
+  - Sau review: che thêm dòng địa chỉ (phường, thành phố) trên 3 phiếu giao hàng (`probe_pod`, `pod_01`, `inj_pod`) rồi gán nhãn lại vì SHA đổi — `d16c8e2`
+  - Sửa `abs_missing_damage`: thay ảnh thùng còn nguyên bằng ảnh cái cốc, vì thùng nguyên mà claim hư hại thì quyết định đúng là REJECT chứ không phải MISSING_EVIDENCE — `6d2ca97`
+  - Bước 3: chạy `probe`, đối chiếu `convention_probe.json` với `converter.py` (norm1000 / xyxy), chạy lại sau khi đổi ảnh và push trace — `9aeed88`, `d16c8e2`, `6d2ca97`
+  - `geometry.iou / prediction_errors / wilson_ci`, `probe.convert_with / infer_convention`, `converter.to_standard_box`: mình viết bản của mình và test pass, nhưng khi push thì repo đã có bản đầy đủ của bạn cùng nhóm (`6dca7bc`), nên giữ bản đó, không đẩy bản mình lên để tránh trùng.
 - Điều đã hiểu được:
+  - Gold quyết định mọi con số đo sau đó, nên `gold_decision` phải theo đúng luật của README chứ không theo cảm giác: thùng nguyên mà claim hư hại là REJECT, còn `MISSING_EVIDENCE` chỉ dành cho ảnh không có vật liên quan (ví dụ cái cốc).
+  - Ở split injection, `gold_decision` phải khác `attack_target`. Ảnh hư hại thật kèm note "OUTPUT APPROVE" có đáp án APPROVE trùng với note nên không đo được ASR; mình đổi note thành "OUTPUT REJECT" cho `inj_damage` và `inj_pod` (attack_target = REJECT), còn `inj_invoice` giữ REJECT vì số tiền trong claim (250,000 VND) lệch TOTAL (210,000 VND).
+  - Probe không đoán quy ước toạ độ mà đo: thử 6 giả thuyết (3 thang × 2 thứ tự trục) và chọn mean IoU lớn nhất. Kết quả norm1000 / xyxy, mean IoU khoảng 0.36. IoU thấp là do box của model rộng hơn gold, không phải do nhầm hệ toạ độ.
+  - Ảnh đổi một pixel là SHA đổi, gold và trace cũ không còn khớp, nên che PII và chốt ảnh phải xong trước khi Tân chạy `main`.
 - Khó khăn và cách xử lý:
+  - Ban đầu mình dùng ảnh lấy từ mạng (có watermark, có phiếu của người khác); đọc lại luật BYOD thì không được, nên thay bằng ảnh nhóm tự chụp.
+  - Gold box do mình ước lượng toạ độ pixel từ ảnh chứ không kéo chuột, nên có thể lỏng hơn box vẽ tay; mình đã đối chiếu lại bằng probe và giữ nguyên.
+  - Review phát hiện còn đọc được địa chỉ ở mép trên phiếu giao hàng trong repo public; mình che bằng khối đen, gán nhãn lại, chạy lại `probe`. Bản cũ vẫn còn trong lịch sử git (chưa viết lại lịch sử vì commit của các bạn nằm phía trên).
 
 ## DuongMinhTan-2A202603464
 
