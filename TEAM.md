@@ -131,11 +131,13 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
   - `src/lab25/pipeline.py` — `enforce_consistency` — `0ca0d86`
   - `src/lab25/overlay.py` — `norm1000_to_pixels`, `draw_overlay` — `d5e4e53`
   - `src/lab25/bonus.py` — B3 `crop_norm1000`, BA `invoice_arithmetic_check` — `caf4b01`
-  - Chạy `main` + `overlays` (Bước 5–6), chạy lại `overlays` sau stress, viết report mục 7 (ca chữ viết tay): TODO — cập nhật commit sau khi chạy
+  - Chạy `main` + `overlays` (Bước 5–6), viết report mục 7 (ca chữ viết tay `pod_01`, trace `5e7a42fff5814d88`) — `3ee599c`
+  - Chạy lại `overlays` sau stress (CP5): chờ Đức chạy `stress`
 - Điều đã hiểu được:
   - Box chỉ dùng được khi đã qua kiểm tra: đúng 4 số thật (không bool/NaN), `xmin < xmax`, `ymin < ymax` trong 0–1000, và diện tích nằm trong (0.2%, 90%). Box quá nhỏ hoặc gần phủ cả ảnh không chỉ ra bằng chứng.
   - Pipeline không tin đầu ra của model: APPROVE/REJECT mà không có box hợp lệ thì bị ép về ABSTAIN + `MISSING_EVIDENCE`, và ghi lý do vào `consistency_fix` để truy vết được. Model đã abstain thì bỏ box.
   - Overlay vẽ gold (xanh) và pred (đỏ) trên ảnh gốc là cách nhanh nhất để thấy lỗi grounding mà con số IoU không nói rõ.
+  - Quyết định đúng không có nghĩa là bằng chứng đúng: ở lần chạy main, cả 3 ảnh đều APPROVE đúng gold, nhưng IoU lần lượt là 0.00 (`dmg_01`), 0.86 (`inv_01`) và 0.12 (`pod_01`). Ảnh chữ ký `pod_01` bị khoanh cả nửa dưới phiếu, vẫn qua được bộ lọc diện tích < 90% của `enforce_consistency`.
 - Khó khăn và cách xử lý:
   - `box_errors` chặn việc gán nhãn gold của Hùng, nên mình viết và push nó đầu tiên, trước mọi việc khác.
   - `draw_overlay` không có test sẵn: tự kiểm bằng assert cho `norm1000_to_pixels` và vẽ thử trên ảnh giả. Lần đầu nhãn GOLD bị caption che khi box sát mép trên; sửa bằng cách vẽ caption trước rồi mới vẽ box và nhãn.
