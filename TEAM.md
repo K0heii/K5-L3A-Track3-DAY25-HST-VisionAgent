@@ -90,8 +90,19 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
 
 - Vai trò: Infra & Sweep Lead
 - Phần đã làm (file / commit):
+  - Chủ repo nhóm (fork, mời collaborator); lập kế hoạch phân công trong `TEAM.md` (`78d54f0`, `aa3d393`).
+  - Host `Qwen/Qwen3-VL-4B-Instruct` trên Colab T4 bằng `src/Colab_Host_Qwen3_VL_4B_T4.ipynb`, mở endpoint ngrok, chia sẻ URL + API key cho nhóm, giữ endpoint suốt buổi.
+  - `src/lab25/sweep.py`: `find_sweet_spot` (`2f8554f`).
+  - Chạy convention probe (`210e1f2`, ra `norm1000` + `xyxy`, mean IoU 0.346) và token-budget sweep 4 mức 100352 → 802816 (`4435799`, `submission/token_sweep.csv`).
 - Điều đã hiểu được:
+  - Visual tokens tăng gần tuyến tính theo `max_pixels` (88 → 768), còn VRAM chỉ tăng khoảng 200 MB vì trọng số 4-bit chiếm phần lớn; latency gần như phẳng (3–4 s).
+  - Tăng ngân sách token không sửa được lỗi grounding: trên ảnh sweep model luôn khoanh cả thùng hàng thay vì vùng móp, IoU kẹt quanh 0.27 ở mọi mức nên không có sweet spot. Độ phân giải chỉ giúp khi model đã khoanh đúng loại vùng.
+  - Probe đo quy ước toạ độ (thang, thứ tự trục) chứ không đo độ chính xác: IoU thấp vẫn chọn được quy ước đúng vì giả thuyết đúng hơn hẳn các giả thuyết còn lại (0.346 so với 0.117).
+  - `raw_traces.jsonl` là hash chain nên chỉ một máy được ghi tại một thời điểm.
 - Khó khăn và cách xử lý:
+  - Colab dễ tắt khi idle: thêm cell heartbeat gọi `/health` mỗi 60 s, tắt chế độ ngủ của máy, giữ tab Colab luôn active.
+  - Nhiều người cùng gọi model dễ làm gãy hash chain: thống nhất luật "baton" (nhắn khoá trace → `git pull` → chạy → push ngay → nhả khoá).
+  - Sweep không có mức nào sống: giữ nguyên kết quả, không gán nhãn lại gold sau khi xem prediction, phân tích nguyên nhân trong report mục 3.
 
 ## PhanSyHung-2A202603420
 
