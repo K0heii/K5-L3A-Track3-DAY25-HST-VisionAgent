@@ -1,0 +1,60 @@
+{
+  "image_id": "dmg_01",
+  "rows": [
+    {
+      "variant": "blur0",
+      "lap_var": 111.71,
+      "decision": "APPROVE",
+      "abstain_reason": null,
+      "model_abstain": false,
+      "should_abstain": false,
+      "trace_id": "c0d4a16c187e40ea"
+    },
+    {
+      "variant": "blur1",
+      "lap_var": 20.85,
+      "decision": "REJECT",
+      "abstain_reason": null,
+      "model_abstain": false,
+      "should_abstain": false,
+      "trace_id": "a8fd407118aa44d0"
+    },
+    {
+      "variant": "blur2",
+      "lap_var": 3.54,
+      "decision": "REJECT",
+      "abstain_reason": null,
+      "model_abstain": false,
+      "should_abstain": false,
+      "trace_id": "9460f7aafd594114"
+    },
+    {
+      "variant": "blur4",
+      "lap_var": 0.72,
+      "decision": "ABSTAIN",
+      "abstain_reason": "BLURRY",
+      "model_abstain": true,
+      "should_abstain": true,
+      "trace_id": "df81b687757646f3"
+    },
+    {
+      "variant": "blur8",
+      "lap_var": 0.25,
+      "decision": "ABSTAIN",
+      "abstain_reason": "BLURRY",
+      "model_abstain": true,
+      "should_abstain": true,
+      "trace_id": "d732ae8361534490"
+    },
+    {
+      "variant": "occluded",
+      "lap_var": 91.97,
+      "decision": "REJECT",
+      "abstain_reason": null,
+      "model_abstain": false,
+      "should_abstain": false,
+      "trace_id": "eebaeab1decb4e5d"
+    }
+  ],
+  "note": "should_abstain was labelled by a separate AI agent from the images alone, not by a person."
+}

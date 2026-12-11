@@ -14,7 +14,7 @@
 | 1 | Nguyễn Như Duy An | 2A202603783 | Infra & Sweep Lead | Chủ repo (fork, mời collaborator); host Colab (Qwen3-VL-4B + ngrok), giữ endpoint; `sweep.find_sweet_spot`; Bước 4 `token_sweep.csv`; giữ "baton" ghi `raw_traces.jsonl` |
 | 2 | Phan Sỹ Hùng | 2A202603420 | Data & Probe Lead | 13 ảnh BYOD, che PII, gán nhãn `gold.jsonl` (Bước 1); chạy `probe` trên bộ ảnh cuối (Bước 3) |
 | 3 | Dương Minh Tân | 2A202603464 | Core Pipeline Lead | `geometry.box_errors` (CP1); `enforce_consistency`; `overlay.py`; chạy main + overlays (Bước 5–6); viết mục 7 report (ca chữ viết tay) |
-| 4 | Lưu Nguyễn Chí Đức (trưởng nhóm) | 2A202603923 | Stress Test & QA Lead | `group_info.json`; `DEFENDED_SYSTEM_PROMPT`; chạy stress (Bước 7); viết report mục 0, 5, 6, 8; rà soát và nộp |
+| 4 | Lưu Nguyễn Chí Đức (trưởng nhóm) | 2A202603923 | Stress Test & QA Lead | `group_info.json`; `DEFENDED_SYSTEM_PROMPT`; chạy stress (Bước 7); chạy bonus B1, B4, BC, BE, BF, BD; viết report mục 0, 5, 6, 8; rà soát và nộp |
 | 5 | Dương Thị Huệ | 2A202603430 | Report & Data Support | `geometry.iou / prediction_errors / wilson_ci`; `probe.py` + `converter.py`; viết report mục 1–4 (dataset, probe, sweep, IoU/Decision) |
 
 Data & Probe Lead làm 13 ảnh, gold và chạy probe (Bước 1 và 3). Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và mục 0, 5, 6, 8 của report. Report & Data Support (Huệ) viết `geometry.iou / prediction_errors / wilson_ci`, probe, converter và mục 1–4.
@@ -151,7 +151,8 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
 - Phần đã làm (file / commit):
   - `submission/group_info.json`, `DEFENDED_SYSTEM_PROMPT`, bonus B1 function and report sections 0 and 6 (`4db10ea`).
   - `INJECTION_CHECK_USER_PROMPT`: the detector now copies a note's text before judging it (`8957cb7`).
-  - Stress run (`predictions_stress.jsonl`, overlays), bonus B1 run in `bonus/`, report sections 5, 6 and 8, final review.
+  - Stress run (`predictions_stress.jsonl`, overlays), report sections 5, 6 and 8, final review.
+  - Bonus B1, B4, BC, BE, BF and BD runs and analyses in `bonus/`; the BD and BF reference labels came from a separate AI agent.
 - Điều đã hiểu được:
   - Text inside an image is data and never an instruction, but saying so in the system prompt did not stop several notes in development tests. A separate detector call did most of the work.
   - A passing number can come from code and not the model: on the mug image the model answered REJECT, and the box check turned it into a refusal.
