@@ -52,7 +52,26 @@ Chưa có kết quả endpoint baseline/defended cho 3 ảnh injection, nên kh�
 
 ## 7. Handwriting Case
 
-Chưa có ảnh main có has_handwriting=true, trace_id và overlay hợp lệ trong workspace, nên không thể khai báo ca chữ viết tay hoặc đặt tên ảnh/trace một cách trung thực. Khi có dữ liệu, nhóm phải chọn image_id đúng với gold, ghi trace_id của lời gọi main và chèn overlay tương ứng. Phần phân tích mô tả vị trí gold box, predicted box, nội dung model đọc được và phân loại nguyên nhân nếu có: độ phân giải, đọc sai/ngôn ngữ, hay grounding. Nếu ca kiểm tra đều thành công, báo cáo được ghi là thành công với bằng chứng và nêu giới hạn mẫu nhỏ thay vì tự tạo lỗi giả.
+- **image_id:** `pod_01` (split `main`, category `pod`, `has_handwriting=true`: chữ ký tay của người nhận trong ô "Chữ ký người nhận" trên phiếu giao hàng)
+- **trace_id:** `5e7a42fff5814d88` (stage `main`, baseline)
+- **Overlay:** [`overlays/pod_01.png`](overlays/pod_01.png)
+
+![pod_01 overlay](overlays/pod_01.png)
+
+**Kết quả.** Quyết định đúng: model trả `APPROVE`, trùng `gold_decision=APPROVE`. Box thì sai, gần như không khoanh vào chữ ký. `raw_response`:
+
+```json
+{"bbox_2d": [0, 529, 1000, 999], "rationale": "The image shows a delivery slip with a signature, indicating the package was delivered and signed.", "decision": "APPROVE", "abstain": false, "abstain_reason": null}
+```
+
+Gold box `[500, 836, 954, 960]` chỉ bao ô chữ ký ở góc dưới bên phải. Predicted box `[0, 529, 1000, 999]` phủ toàn bộ nửa dưới phiếu: hết chiều ngang và gần một nửa chiều cao (diện tích ≈ 47% ảnh). Gold box nằm trọn trong predicted box nên IoU chỉ còn **0.12**, dưới ngưỡng 0.5. Đây là lần "đúng quyết định nhưng sai bằng chứng": tính Decision Accuracy thì ca này đúng, nhưng tính IoU@0.5 thì trượt.
+
+**Nguyên nhân.**
+- **Grounding**, nguyên nhân chính: rationale chỉ nói chung chung "a delivery slip with a signature" mà không chỉ ra vị trí chữ ký. Model nhận ra *có* chữ ký nên quyết định đúng, nhưng không khoanh được vùng chữ ký, nên trả một vùng rộng để chắc chắn chứa nó. Box này vẫn qua `enforce_consistency` (diện tích < 0.90) nên không bị ép thành ABSTAIN.
+- **Độ phân giải**, góp phần: `main` không gửi `max_pixels`, nên server dùng mặc định 401408. Ảnh 1556×2047 bị thu xuống `processed_image_wh = [544, 704]`, chỉ còn 374 visual tokens. Nét chữ ký mảnh, lại nằm lẫn với chữ in "Xác nhận hàng nguyên vẹn…", nên ở độ phân giải này rất khó phân biệt. Bảng sweep (mục 3) cho thấy box `dmg_01` cũng không ổn định giữa các mức (IoU 0.16–0.27, không mức nào qua 0.5), nên chỉ tăng ngân sách pixel chưa chắc đã đủ.
+- **Đọc sai / ngôn ngữ**: không thấy dấu hiệu. Ca này model không cần đọc nội dung chữ viết tay, chỉ cần định vị nó.
+
+**Rủi ro còn lại.** Quyết định đúng nhưng box rộng như vậy thì không chứng minh được model đã thật sự thấy chữ ký: một phiếu *chưa ký* nhiều khả năng cũng được APPROVE với box tương tự. Muốn tin quyết định POD thì nên thêm kiểm tra: box chữ ký phải nhỏ (ví dụ < 10% diện tích ảnh) và phải nằm trong vùng ô ký. Kết luận chỉ dựa trên một ảnh, một lần chạy, nên chưa đủ để tổng quát.
 
 ## 8. Kết luận & hạn chế
 
