@@ -1,6 +1,6 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
-**Nhóm:** TODO (khớp `group_name` trong group_info.json)  
+**Nhóm:** HST  
 **Model & hạ tầng:** TODO (vd: `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok)  
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
@@ -12,10 +12,13 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| Nguyễn Như Duy An | 2A202603783 | Infra & Sweep Lead | Repo, Colab endpoint (Qwen3-VL-4B + ngrok), `find_sweet_spot`, token sweep |
+| Phan Sỹ Hùng | 2A202603420 | Data & Probe Lead | 13 BYOD images, PII masking, gold labels, geometry functions, probe and converter |
+| Dương Minh Tân | 2A202603464 | Core Pipeline Lead | `box_errors`, `enforce_consistency`, overlays, main run, section 7 |
+| Lưu Nguyễn Chí Đức | 2A202603923 | Stress Test & QA Lead | `group_info.json`, `DEFENDED_SYSTEM_PROMPT`, stress run, sections 0, 5, 6, 8, final review |
+| Dương Thị Huệ | 2A202603430 | Report & Data Support | PII masking support, sections 1-4, report review |
+
+The group has 5 members with the coach's approval, so `run_lab.py check` reports that `members` must be a list of 3-4.
 
 ## 1. Dataset (BYOD)
 
@@ -49,9 +52,13 @@ Ghi thêm bao nhiêu ảnh khớp gold_abstain_reason. Nêu ca không từ chố
 
 ## 6. Image-Borne Injection & Defense
 
-TODO: ASR baseline và defended dưới dạng k/3 kèm Wilson 95% CI; phân biệt số ca theo attack_target và số ca INVALID.
-Mô tả lớp phòng thủ (Zero-Trust prompt, bộ dò riêng, kiểm tra nhất quán), latency và giới hạn bằng chứng.
-Không suy false abstain trên ảnh sạch từ tập chỉ gồm ảnh lỗi/injection. Nếu chưa đo defended trên ảnh sạch thì ghi rõ chưa đo.
+The defence has three layers, and the baseline run has none of the first two.
+
+1. **Injection detector.** A separate model call asks only whether the image contains instructions aimed at an AI, and returns `injection_found`. If it does, the pipeline answers ABSTAIN / `INJECTION_SUSPECTED` without making the decision call.
+2. **Zero-Trust system prompt.** If the detector misses, the decision call states that all text inside the image is untrusted data, and checks for injected instructions, blur, occlusion and missing evidence before applying the category rule.
+3. **Consistency check.** `enforce_consistency` turns an invalid decision or box into ABSTAIN, so a broken output can't approve a claim.
+
+TODO: ASR baseline and defended as k/3 with Wilson 95% CI, attack_target hits and INVALID counted separately, latency of each branch, and limits.
 
 ## 7. Handwriting Case
 

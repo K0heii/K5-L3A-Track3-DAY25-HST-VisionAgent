@@ -120,7 +120,7 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
 ## LuuNguyenChiDuc-2A202603923
 
 - Vai trò: Stress Test & QA Lead
-- Phần đã làm (file / commit):
+- Phần đã làm (file / commit): `submission/group_info.json`; `DEFENDED_SYSTEM_PROMPT` in `src/lab25/prompts.py`; bonus B1 `evidence_aligned` in `src/lab25/bonus.py`; `submission/report.md` section 0 and the defence description in section 6.
 - Điều đã hiểu được:
 - Khó khăn và cách xử lý:
 
