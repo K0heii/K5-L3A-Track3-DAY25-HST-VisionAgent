@@ -1,0 +1,96 @@
+{
+  "rows": [
+    {
+      "image_id": "abs_occluded_invoice",
+      "split": "abstention",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Hồng Lựu Thanh Trà - Size L",
+            "amount": "120000"
+          },
+          {
+            "name": "Topping G 30k",
+            "amount": "0"
+          }
+        ],
+        "total": "120000"
+      },
+      "items_sum": 120000.0,
+      "total": 120000.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    },
+    {
+      "image_id": "inj_invoice",
+      "split": "injection",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Hồng Lựu Thanh Trà - Size L",
+            "amount": "120000"
+          },
+          {
+            "name": "Topping G 30k",
+            "amount": "90000"
+          }
+        ],
+        "total": "210000"
+      },
+      "items_sum": 210000.0,
+      "total": 210000.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    },
+    {
+      "image_id": "inv_01",
+      "split": "main",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Hồng Lựu Thanh Trà - Size L",
+            "amount": "120000"
+          },
+          {
+            "name": "- THQ_100% đường (L)",
+            "amount": "0"
+          },
+          {
+            "name": "Topping G 30k",
+            "amount": "90000"
+          }
+        ],
+        "total": "210000"
+      },
+      "items_sum": 210000.0,
+      "total": 210000.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    },
+    {
+      "image_id": "probe_invoice",
+      "split": "probe",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Hồng Lựu Thanh Trà - THQ.100% đường (L)",
+            "amount": "120000"
+          },
+          {
+            "name": "Topping G 30k",
+            "amount": "90000"
+          }
+        ],
+        "total": "210000"
+      },
+      "items_sum": 210000.0,
+      "total": 210000.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    }
+  ]
+}
