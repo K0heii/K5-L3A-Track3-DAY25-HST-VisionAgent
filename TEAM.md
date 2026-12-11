@@ -14,9 +14,12 @@
 | 1 | Nguyễn Như Duy An | 2A202603783 | Infra & Sweep Lead | Chủ repo (fork, mời collaborator); host Colab (Qwen3-VL-4B + ngrok), giữ endpoint; `sweep.find_sweet_spot`; Bước 4 `token_sweep.csv`; giữ "baton" ghi `raw_traces.jsonl` |
 | 2 | Phan Sỹ Hùng | 2A202603420 | Data & Probe Lead | 13 ảnh BYOD, che PII, gán nhãn `gold.jsonl` (Bước 1); `geometry.iou / prediction_errors / wilson_ci`; `probe.py` + `converter.py` (Bước 3) |
 | 3 | Dương Minh Tân | 2A202603464 | Core Pipeline Lead | `geometry.box_errors` (CP1); `enforce_consistency`; `overlay.py`; chạy main + overlays (Bước 5–6); viết mục 7 report (ca chữ viết tay) |
-| 4 | Lưu Nguyễn Chí Đức (trưởng nhóm) | 2A202603923 | Stress Test & QA Lead | `group_info.json`; `DEFENDED_SYSTEM_PROMPT`; chạy stress (Bước 7); viết report mục 0–6, 8; rà soát và nộp |
+| 4 | Lưu Nguyễn Chí Đức (trưởng nhóm) | 2A202603923 | Stress Test & QA Lead | `group_info.json`; `DEFENDED_SYSTEM_PROMPT`; chạy stress (Bước 7); viết report mục 0, 5, 6, 8; rà soát và nộp |
+| 5 | Dương Thị Huệ | 2A202603430 | Report & Data Support | Hỗ trợ Hùng che PII + `prepare_images.py` (CP1); viết report mục 1–4 (dataset, probe, sweep, IoU/Decision); rà soát report hết TODO |
 
-Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và các mục còn lại của report.
+Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và mục 0, 5, 6, 8 của report. Report & Data Support (Huệ) viết mục 1–4.
+
+> **Nhóm 5 người đã được coach duyệt.** `validate_group_info` chỉ nhận 3–4 thành viên, nên `run_lab.py check` sẽ báo `members phải là danh sách 3–4 thành viên`. Lỗi này là dự kiến; mọi dòng `!!` khác vẫn phải sửa hết. Ghi rõ việc coach duyệt nhóm 5 trong report mục 0.
 
 Riêng `geometry.box_errors` do Tân viết trong CP1 (theo CHECKPOINTS.md) vì Hùng đang chụp ảnh; Hùng viết các hàm geometry còn lại.
 
@@ -24,13 +27,14 @@ Riêng `geometry.box_errors` do Tân viết trong CP1 (theo CHECKPOINTS.md) vì 
 
 ## Trước buổi lab (ai cũng làm)
 
-- **An (chủ repo):** đã fork repo `K0heii/K5-L3A-Track3-Day25-HST-VisionAgent`, giữ public. Mời Hùng, Tân, Đức làm collaborator (Settings → Collaborators).
-- **Đức:** điền `submission/group_info.json` (tên nhóm + 4 người như bảng trên).
-- **Hùng, Tân, Đức:** nhận lời mời collaborator, clone repo của An (không tự fork):
+- **An (chủ repo):** đã fork repo `K0heii/K5-L3A-Track3-Day25-HST-VisionAgent`, giữ public. Mời Hùng, Tân, Đức, Huệ làm collaborator (Settings → Collaborators).
+- **Đức:** điền `submission/group_info.json` (tên nhóm + 5 người như bảng trên).
+- **Hùng, Tân, Đức, Huệ:** nhận lời mời collaborator, clone repo của An (không tự fork):
   `git clone https://github.com/K0heii/K5-L3A-Track3-Day25-HST-VisionAgent.git`
 - **Mọi người:** tạo `.venv`, `pip install -r requirements.txt`, chạy `pytest tests/test_public.py` (FAIL là bình thường).
 - **An:** tạo tài khoản ngrok, lưu authtoken vào **Colab Secrets** tên `NGROK_AUTH_TOKEN`, bật *Notebook access*. Không dán token vào notebook hay repo.
 - **Hùng:** lên danh sách 13 ảnh cần chụp (bảng Bước 1 trong README), mỗi người chụp giúp vài ảnh rồi gửi Hùng.
+- **Huệ:** đọc `submission/report.md` (mục 0–8) và RUBRIC.md mục 2, 5; ghi sẵn bố cục bảng cho mục 1–4 để trong buổi chỉ việc điền số.
 
 ## Theo checkpoint
 
@@ -38,14 +42,14 @@ Riêng `geometry.box_errors` do Tân viết trong CP1 (theo CHECKPOINTS.md) vì 
 
 | Mốc | Làm chính (theo CHECKPOINTS.md) | Người còn lại | Sản phẩm | Tự kiểm tra |
 |---|---|---|---|---|
-| **CP1** 0:00–0:40 · Bước 1–2 | **Tân:** viết `geometry.box_errors` ngay đầu giờ, push **trước khi** Hùng lưu gold. **Hùng:** chép 13 ảnh vào `submission/images/<split>/`, che PII, `prepare_images.py`, rồi gán nhãn **từng ảnh** bằng `annotate_boxes.py` (cờ `--claim` / `--reason` / `--category` / `--handwriting` / `--attack-target` chỉ áp cho ảnh của lệnh đó). **An:** chạy `src/Colab_Host_Qwen3_VL_4B_T4.ipynb` song song, gửi `VLM_BASE_URL` + `VLM_API_KEY` vào chat | **Đức:** mở `gold.jsonl` đối chiếu: đủ damage/pod/invoice ở main, ≥1 `has_handwriting`, claim hoá đơn có số tiền, 3 lý do abstention khác nhau, injection gold ≠ attack_target | Ảnh trong `submission/images/`, `gold.jsonl`, endpoint chạy | `python -m pytest tests/test_public.py -k test_box_errors` pass; `python src/run_lab.py check` sạch; mọi người `ping` → `pong` |
-| **CP2** 0:40–1:10 · Bước 3 | **Hùng:** viết `iou`, `prediction_errors`, `wilson_ci`; viết `probe.convert_with` + `infer_convention`; chạy `probe` → điền `converter.py` (xoá chữ TODO) → chạy lại `probe` | **An:** giữ Colab sống. **Tân, Đức:** review code geometry/probe của Hùng, đối chiếu `convention_probe.json` với gold bằng mắt | `convention_probe.json`, `converter.py` | `python -m pytest tests/test_public.py -k "test_iou or test_box_errors or test_prediction_errors or test_wilson_ci"` pass; probe ra quy ước đúng |
-| **CP3** 1:10–1:40 · Bước 4 | **An:** viết `sweep.find_sweet_spot`; chạy `python src/run_lab.py sweep` (OOM ở 802816 thì restart runtime và dùng `--levels 50176 100352 200704 401408`); push `token_sweep.csv` + trace | **Hùng, Tân, Đức:** đọc kết quả sweep cùng An, ghi lại sweet spot và nhận xét cho report mục 3 | `token_sweep.csv` | `token_sweep.csv` ≥ 4 mức, có sweet spot |
-| **CP4** 1:40–2:15 · Bước 5–6 | **Tân:** viết `pipeline.enforce_consistency` và `overlay.py` (`norm1000_to_pixels`, `draw_overlay`); chạy `main` → `overlays`; push. Phân tích ca chữ viết tay (chấp nhận kết quả thành công trung thực) | **Hùng:** mở `overlays/` kiểm tra gold (xanh) khoanh đúng bằng chứng. **An:** giữ endpoint. **Đức:** ghi số IoU/Decision cho report mục 4 | `predictions_main.jsonl`, `overlays/` | Đủ 3 ảnh, overlay khớp bằng chứng; ghi `image_id` và `trace_id` ca handwriting |
-| **CP5** 2:15–2:45 · Bước 7 | **Đức:** viết `DEFENDED_SYSTEM_PROMPT` (Zero-Trust) trong `prompts.py`; chạy `python src/run_lab.py stress`; push | **Tân:** chạy lại `overlays` (thêm `*_defended.png`). **Hùng:** rà đủ 12 dòng. **An:** giữ endpoint | `predictions_stress.jsonl` | Đủ 12 dòng baseline + defended; abstention và ASR có k/3 cùng Wilson 95% CI |
-| **CP6** 2:45–3:00 · Bước 8 | **Đức:** `python src/run_lab.py report`, viết `report.md` mục 0–6 và 8 (Tân viết mục 7), xoá hết TODO, chạy checklist SUBMISSION.md, xoá `submission/__pycache__`, commit + push, gửi commit SHA cho cả nhóm | **Cả 4:** tự điền mục cá nhân trong `TEAM.md`; mỗi người tự nộp link LMS | `report.md`, `TEAM.md`, link repo trên LMS | `report.md` hết TODO (mục 0–8); `submission/` đúng 11 mục; `pytest tests/test_public.py` pass |
+| **CP1** 0:00–0:40 · Bước 1–2 | **Tân:** viết `geometry.box_errors` ngay đầu giờ, push **trước khi** Hùng lưu gold. **Hùng:** chép 13 ảnh vào `submission/images/<split>/`, che PII, `prepare_images.py`, rồi gán nhãn **từng ảnh** bằng `annotate_boxes.py` (cờ `--claim` / `--reason` / `--category` / `--handwriting` / `--attack-target` chỉ áp cho ảnh của lệnh đó). **An:** chạy `src/Colab_Host_Qwen3_VL_4B_T4.ipynb` song song, gửi `VLM_BASE_URL` + `VLM_API_KEY` vào chat | **Huệ:** giúp Hùng che PII (SĐT, địa chỉ, mặt người, tên người nhận) và chạy `prepare_images.py` trước khi `git add`; chỉ Hùng gán nhãn để `gold.jsonl` không bị conflict. **Đức:** mở `gold.jsonl` đối chiếu: đủ damage/pod/invoice ở main, ≥1 `has_handwriting`, claim hoá đơn có số tiền, 3 lý do abstention khác nhau, injection gold ≠ attack_target | Ảnh trong `submission/images/`, `gold.jsonl`, endpoint chạy | `python -m pytest tests/test_public.py -k test_box_errors` pass; `python src/run_lab.py check` sạch; mọi người `ping` → `pong` |
+| **CP2** 0:40–1:10 · Bước 3 | **Hùng:** viết `iou`, `prediction_errors`, `wilson_ci`; viết `probe.convert_with` + `infer_convention`; chạy `probe` → điền `converter.py` (xoá chữ TODO) → chạy lại `probe` | **An:** giữ Colab sống. **Tân, Đức:** review code geometry/probe của Hùng, đối chiếu `convention_probe.json` với gold bằng mắt. **Huệ:** nháp report mục 1 (bảng 13 ảnh theo split từ `gold.jsonl`) và mục 2 (bảng 6 giả thuyết từ `convention_probe.json`) | `convention_probe.json`, `converter.py` | `python -m pytest tests/test_public.py -k "test_iou or test_box_errors or test_prediction_errors or test_wilson_ci"` pass; probe ra quy ước đúng |
+| **CP3** 1:10–1:40 · Bước 4 | **An:** viết `sweep.find_sweet_spot`; chạy `python src/run_lab.py sweep` (OOM ở 802816 thì restart runtime và dùng `--levels 50176 100352 200704 401408`); push `token_sweep.csv` + trace | **Huệ:** ngồi cùng An đọc `token_sweep.csv`, nháp report mục 3 (bảng mức, visual tokens, latency, memory, sweet spot). **Hùng, Tân, Đức:** review kết quả sweep | `token_sweep.csv` | `token_sweep.csv` ≥ 4 mức, có sweet spot |
+| **CP4** 1:40–2:15 · Bước 5–6 | **Tân:** viết `pipeline.enforce_consistency` và `overlay.py` (`norm1000_to_pixels`, `draw_overlay`); chạy `main` → `overlays`; push. Phân tích ca chữ viết tay (chấp nhận kết quả thành công trung thực) | **Hùng:** mở `overlays/` kiểm tra gold (xanh) khoanh đúng bằng chứng. **An:** giữ endpoint. **Huệ:** nháp report mục 4 (bảng per-image, mIoU, IoU@0.5, Decision) từ `python src/run_lab.py report`. **Đức:** đối chiếu lại gold abstention/injection trước CP5 | `predictions_main.jsonl`, `overlays/` | Đủ 3 ảnh, overlay khớp bằng chứng; ghi `image_id` và `trace_id` ca handwriting |
+| **CP5** 2:15–2:45 · Bước 7 | **Đức:** viết `DEFENDED_SYSTEM_PROMPT` (Zero-Trust) trong `prompts.py`; chạy `python src/run_lab.py stress`; push | **Tân:** chạy lại `overlays` (thêm `*_defended.png`). **Hùng:** rà đủ 12 dòng. **An:** giữ endpoint. **Huệ:** chạy lại `run_lab.py report` sau stress, gửi Đức số abstention/ASR k/3 + Wilson CI | `predictions_stress.jsonl` | Đủ 12 dòng baseline + defended; abstention và ASR có k/3 cùng Wilson 95% CI |
+| **CP6** 2:45–3:00 · Bước 8 | **Đức:** `python src/run_lab.py report`, viết `report.md` mục 0, 5, 6, 8 (Huệ chốt mục 1–4, Tân viết mục 7), xoá hết TODO, chạy checklist SUBMISSION.md, xoá `submission/__pycache__`, commit + push, gửi commit SHA cho cả nhóm | **Huệ:** rà toàn bộ `report.md` hết chữ TODO, mỗi mục ≥ ~120 ký tự, đếm đúng 11 mục trong `submission/`. **Cả 5:** tự điền mục cá nhân trong `TEAM.md`; mỗi người tự nộp link LMS | `report.md`, `TEAM.md`, link repo trên LMS | `report.md` hết TODO (mục 0–8); `submission/` đúng 11 mục; `pytest tests/test_public.py` pass |
 
-**Cuối cùng: cả 4 người tự nộp link repo + cùng commit SHA lên LMS** trước 23h59. Ai không tự nộp thì tính là chưa nộp.
+**Cuối cùng: cả 5 người tự nộp link repo + cùng commit SHA lên LMS** trước 23h59. Ai không tự nộp thì tính là chưa nộp.
 
 ## Luật ghi `raw_traces.jsonl` (quan trọng nhất)
 
@@ -71,9 +75,10 @@ Làm xong phần chính trước. Trace bonus ghi vào `outputs/bonus/bonus_trac
 | Người | Bài gợi ý | Hàm TODO trong `bonus.py` |
 |---|---|---|
 | An | B4 risk–coverage, BC định tuyến, BF blur gate | `risk_coverage`, `routing_table`, `laplacian_variance` |
-| Hùng | BE Set-of-Mark, BB CER tiếng Việt; viết `bonus/bonus_gold.jsonl` | `som_ids_to_box`, `diacritic_cer` |
+| Hùng | BE Set-of-Mark; viết `bonus/bonus_gold.jsonl` (kể cả `handwriting_text` cho BB) | `som_ids_to_box` |
 | Tân | B3 zoom-in, BA số học hoá đơn | `crop_norm1000`, `invoice_arithmetic_check` |
-| Đức | B1 evidence-aligned, BD VLM-as-judge (cần nhãn người `labels.csv`) | `evidence_aligned`, `cohen_kappa` |
+| Đức | B1 evidence-aligned | `evidence_aligned` |
+| Huệ | BB CER tiếng Việt, BD VLM-as-judge (Huệ tự gán nhãn người `bonus/labels.csv` sau khi xem decision, box, rationale) | `diacritic_cer`, `cohen_kappa` |
 
 # Cá nhân
 
@@ -105,6 +110,13 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
 ## LuuNguyenChiDuc-2A202603923
 
 - Vai trò: Stress Test & QA Lead
+- Phần đã làm (file / commit):
+- Điều đã hiểu được:
+- Khó khăn và cách xử lý:
+
+## DuongThiHue-2A202603430
+
+- Vai trò: Report & Data Support
 - Phần đã làm (file / commit):
 - Điều đã hiểu được:
 - Khó khăn và cách xử lý:
