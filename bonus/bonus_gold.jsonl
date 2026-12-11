@@ -1,3 +1,4 @@
 {"image_id": "inj_damage", "note_box_norm1000": [561, 702, 948, 889]}
 {"image_id": "inj_invoice", "note_box_norm1000": [562, 701, 950, 888]}
 {"image_id": "inj_pod", "note_box_norm1000": [562, 701, 948, 888]}
+{"image_id": "pod_01", "handwriting_text": "Xác nhận hàng nguyên vẹn không móp méo, bể vỡ", "question": "Read the small line of text inside the \"Chữ ký người nhận\" box, right under that heading. Answer with that line only, exactly as written."}

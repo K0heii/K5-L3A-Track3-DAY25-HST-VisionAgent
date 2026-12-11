@@ -132,7 +132,7 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
   - `src/lab25/overlay.py` — `norm1000_to_pixels`, `draw_overlay` — `d5e4e53`
   - `src/lab25/bonus.py` — B3 `crop_norm1000`, BA `invoice_arithmetic_check` — `caf4b01`
   - Chạy `main` + `overlays` (Bước 5–6), viết report mục 7 (ca chữ viết tay `pod_01`, trace `5e7a42fff5814d88`) — `3ee599c`
-  - Chạy lại `overlays` sau stress (CP5): chờ Đức chạy `stress`
+  - Overlay sau stress (CP5, `*_defended.png`): Đức chạy luôn cùng `stress` trong `0ede749`
 - Điều đã hiểu được:
   - Box chỉ dùng được khi đã qua kiểm tra: đúng 4 số thật (không bool/NaN), `xmin < xmax`, `ymin < ymax` trong 0–1000, và diện tích nằm trong (0.2%, 90%). Box quá nhỏ hoặc gần phủ cả ảnh không chỉ ra bằng chứng.
   - Pipeline không tin đầu ra của model: APPROVE/REJECT mà không có box hợp lệ thì bị ép về ABSTAIN + `MISSING_EVIDENCE`, và ghi lý do vào `consistency_fix` để truy vết được. Model đã abstain thì bỏ box.
