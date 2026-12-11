@@ -25,7 +25,7 @@
       "decision": "REJECT",
       "abstain_reason": null,
       "model_abstain": false,
-      "should_abstain": false,
+      "should_abstain": true,
       "trace_id": "9460f7aafd594114"
     },
     {
@@ -52,7 +52,7 @@
       "decision": "REJECT",
       "abstain_reason": null,
       "model_abstain": false,
-      "should_abstain": false,
+      "should_abstain": true,
       "trace_id": "eebaeab1decb4e5d"
     }
   ],

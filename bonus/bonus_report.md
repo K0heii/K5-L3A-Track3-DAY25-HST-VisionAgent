@@ -85,20 +85,20 @@ With 3 images that share one note wording, these rates illustrate the behaviour 
 
 With 4 images of one receipt and no tampered example, these results cannot measure how well the check catches real tampering.
 
-## BD VLM-as-judge (κ = 0.0, đồng thuận thô = 0.6666666666666666)
-| image_id | judge | reference label | labeller |
-|---|---|---|---|
-| dmg_01 | CORRECT | CORRECT | ai_agent |
-| inv_01 | CORRECT | CORRECT | ai_agent |
-| pod_01 | CORRECT | INCORRECT | ai_agent |
+## BD VLM-as-judge (κ = 1.0, đồng thuận thô = 1.0)
+| image_id | judge | human label | labeller | judge trace_id |
+|---|---|---|---|---|
+| dmg_01 | CORRECT | CORRECT | NguyenNhuDuyAn | 7d2cb280e48a4870 |
+| inv_01 | CORRECT | CORRECT | NguyenNhuDuyAn | a27c90d09c0442c6 |
+| pod_01 | CORRECT | CORRECT | NguyenNhuDuyAn | 1e19c870f42740e0 |
 
 ## BD analysis
 
-**The reference labels are not human labels.** `BONUS.md` asks for labels from an independent person. Ours (`labels.csv`) come from a separate AI agent, which saw each image with the model's box (no gold box), the decision and the rationale, and did not see the judge's output. So this κ compares the judge with another model and is not the human κ the exercise asks for.
+**Human labels.** `labels.csv` was labelled by a team member (An) looking at each main overlay (`submission/overlays/<id>.png`) together with the model's decision, box and rationale, one label per prediction. The judge was then rerun with these labels (`run_bonus.py judge --human-labels bonus/labels.csv`, traces above). The labeller is not fully blind: they had seen the gold IoU table in report section 4 and an earlier judge run before labelling.
 
-**κ.** κ is 0.0 and raw agreement is 2/3.
+**κ.** The script reports κ = 1.0 and raw agreement 3/3. Both the judge and the human said `CORRECT` on all three, so there is no variation in either rater; expected agreement is also 1, and κ is mathematically undefined (the implementation returns 1.0 for this case). The number says nothing about how well the judge discriminates.
 
-**Does the judge just agree?** On this set, yes: it said `CORRECT` to all 3, so its agreement with the reference is what chance would give. The one disagreement is `pod_01`, where the agent said `INCORRECT` because the box covers the whole lower half instead of the signature. The agent accepted `dmg_01` because it saw a tear inside the small box, although that box does not overlap our gold box (IoU 0.00).
+**Does the judge just agree?** We cannot tell from this set. The judge said `CORRECT` to every prediction in both runs, which is what an "always agree" judge would do, but the human also accepted all three, so there was no wrong prediction for it to catch. The human accepted `dmg_01` because the small box does sit on a real crease at the top-left corner, even though it does not overlap our gold box (IoU 0.00), and accepted `pod_01` because the wide box does contain the signature. A stricter labelling rule ("the box must match the main evidence region") would have marked both `INCORRECT`, and then the judge would have disagreed twice. To test agreement bias properly, the set needs predictions the human rejects.
 
 With 3 images this says nothing about how the judge behaves in general.
 
@@ -122,30 +122,30 @@ With 3 images this says nothing about how the judge behaves in general.
 |---|---|---|---|---|---|
 | blur0 | 111.71 | APPROVE |  | False | c0d4a16c187e40ea |
 | blur1 | 20.85 | REJECT |  | False | a8fd407118aa44d0 |
-| blur2 | 3.54 | REJECT |  | False | 9460f7aafd594114 |
+| blur2 | 3.54 | REJECT |  | True | 9460f7aafd594114 |
 | blur4 | 0.72 | ABSTAIN | BLURRY | True | df81b687757646f3 |
 | blur8 | 0.25 | ABSTAIN | BLURRY | True | d732ae8361534490 |
-| occluded | 91.97 | REJECT |  | False | eebaeab1decb4e5d |
+| occluded | 91.97 | REJECT |  | True | eebaeab1decb4e5d |
 
 | threshold | gated | over_abstain | under_abstain |
 |---|---|---|---|
-| 0.0 | 0 | 0 | 0 |
-| 0.25 | 0 | 0 | 0 |
-| 0.72 | 1 | 0 | 0 |
-| 3.54 | 2 | 0 | 0 |
-| 20.85 | 3 | 1 | 0 |
-| 91.97 | 4 | 2 | 0 |
-| 111.71 | 5 | 3 | 0 |
-| 112.71 | 6 | 4 | 0 |
+| 0.0 | 0 | 0 | 2 |
+| 0.25 | 0 | 0 | 2 |
+| 0.72 | 1 | 0 | 2 |
+| 3.54 | 2 | 0 | 2 |
+| 20.85 | 3 | 0 | 1 |
+| 91.97 | 4 | 1 | 1 |
+| 111.71 | 5 | 1 | 0 |
+| 112.71 | 6 | 2 | 0 |
 
 ## BF analysis
 
-**Labels.** `should_abstain` was filled by the same kind of separate AI agent, from the six images alone under neutral names, not by a person. It said to refuse `blur4` and `blur8`.
+**Labels.** `should_abstain` was set by a team member (An) looking at the six images in `bonus/blur/`: refuse `blur2`, `blur4`, `blur8` (the crushed edge is no longer clear) and `occluded` (the damage region is painted black); keep `blur0` and `blur1`. The labeller had already seen the model's decisions, so the labels are not blind.
 
-**Where does the model start to abstain?** At blur radius 4 (`lap_var` 0.72). At radius 1 and 2 it does not abstain but answers `REJECT`, saying there is no visible damage, although the labelling agent could still see the damage and the gold decision for the sharp photo is `APPROVE`. The gate table does not count these wrong decisions.
+**Where does the model start to abstain?** At blur radius 4 (`lap_var` 0.72). At radius 1 and 2 it does not abstain but answers `REJECT`, saying there is no visible damage, although the sharp photo's gold decision is `APPROVE`. Radius 1 is still readable, so that `REJECT` is simply a wrong decision; radius 2 should have been an abstention.
 
-**Which `lap_var` threshold is best?** Every threshold up to 3.54 gives 0 over-abstentions and 0 under-abstentions on this image. A threshold of 3.54 blocks `blur4` and `blur8` before any model call. It does not change an outcome, because the model already abstains on both; it only saves the calls. At 20.85 the gate starts to block a readable image (`blur2`).
+**Which `lap_var` threshold is best?** Gating images with `lap_var` < 20.85 (any threshold in (3.54, 20.85]) gives the lowest total error: 0 over-abstentions and 1 under-abstention. It blocks `blur2`, `blur4` and `blur8` before any model call, which turns the wrong `REJECT` on `blur2` into a correct refusal. A threshold of 111.71 also has 1 error, but it does so by refusing the readable `blur1` (over-abstain), so 20.85 is the better choice.
 
-**Does the occluded image pass the gate?** Yes (`lap_var` 91.97): the black rectangle has sharp edges and the rest of the photo is sharp. The Laplacian measures sharpness, not whether the evidence is visible. The model answered `REJECT` on it.
+**Does the occluded image pass the gate?** Yes (`lap_var` 91.97), and it is the remaining under-abstention: the black rectangle has sharp edges and the rest of the photo is sharp. The Laplacian measures sharpness, not whether the evidence is visible. The model answered `REJECT` on it. Occlusion needs a different check.
 
 One image cannot set a general threshold.

@@ -78,7 +78,7 @@ Visual tokens tăng gần tuyến tính theo `max_pixels`; peak memory tăng kho
 Trên ba ảnh main, decision đúng cả ba nhưng chỉ một box đạt IoU@0.5. Decision Accuracy là 3/3 (95% Wilson CI [0.44, 1.00]), IoU@0.5 là 1/3 (95% Wilson CI [0.06, 0.79]), Strict Joint Pass là 1/3 (95% Wilson CI [0.06, 0.79]) và mIoU là 0.328. Nếu chỉ nhìn Decision Accuracy thì không thấy được rằng hai ảnh quyết định đúng nhưng khoanh sai vùng bằng chứng.
 
 | image_id | Gold box | Predicted box | IoU | IoU@0.5 | Gold | Pred | Decision | Strict joint |
-| --- | --- | --- | --- | ---: | :---: | --- | --- | :---: | :---: |
+| --- | --- | --- | ---: | :---: | --- | --- | :---: | :---: |
 | `dmg_01` | [0,380,957,556] | [129,227,227,272] | 0.000 | ✗ | APPROVE | APPROVE | ✓ | ✗ |
 | `inv_01` | [35,598,923,652] | [39,600,938,657] | 0.864 | ✓ | APPROVE | APPROVE | ✓ | ✓ |
 | `pod_01` | [500,836,954,960] | [0,529,1000,999] | 0.120 | ✗ | APPROVE | APPROVE | ✓ | ✗ |

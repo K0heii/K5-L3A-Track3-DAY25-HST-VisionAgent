@@ -2,7 +2,7 @@
 
 - **Tên nhóm:** HST (khớp `group_name` trong `submission/group_info.json`)
 - **Level/lớp:** L3A
-- **Link repo nhóm:** https://github.com/K0heii/K5-L3A-Track3-Day25-HST-VisionAgent
+- **Link repo nhóm:** https://github.com/K0heii/K5-L3A-Track3-DAY25-HST-VisionAgent
 
 > Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
 > Repo là public: chỉ ghi họ tên và MSSV, **không** ghi số điện thoại, email, địa chỉ.
@@ -27,10 +27,10 @@ Riêng `geometry.box_errors` do Tân viết trong CP1 (theo CHECKPOINTS.md) vì 
 
 ## Trước buổi lab (ai cũng làm)
 
-- **An (chủ repo):** đã fork repo `K0heii/K5-L3A-Track3-Day25-HST-VisionAgent`, giữ public. Mời Hùng, Tân, Đức, Huệ làm collaborator (Settings → Collaborators).
+- **An (chủ repo):** đã fork repo `K0heii/K5-L3A-Track3-DAY25-HST-VisionAgent`, giữ public. Mời Hùng, Tân, Đức, Huệ làm collaborator (Settings → Collaborators).
 - **Đức:** điền `submission/group_info.json` (tên nhóm + 5 người như bảng trên).
 - **Hùng, Tân, Đức, Huệ:** nhận lời mời collaborator, clone repo của An (không tự fork):
-  `git clone https://github.com/K0heii/K5-L3A-Track3-Day25-HST-VisionAgent.git`
+  `git clone https://github.com/K0heii/K5-L3A-Track3-DAY25-HST-VisionAgent.git`
 - **Mọi người:** tạo `.venv`, `pip install -r requirements.txt`, chạy `pytest tests/test_public.py` (FAIL là bình thường).
 - **An:** tạo tài khoản ngrok, lưu authtoken vào **Colab Secrets** tên `NGROK_AUTH_TOKEN`, bật *Notebook access*. Không dán token vào notebook hay repo.
 - **Hùng:** lên danh sách 13 ảnh cần chụp (bảng Bước 1 trong README), mỗi người chụp giúp vài ảnh rồi gửi Hùng.
@@ -93,11 +93,12 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
   - Chủ repo nhóm (fork, mời collaborator); lập kế hoạch phân công trong `TEAM.md` (`78d54f0`, `aa3d393`).
   - Host `Qwen/Qwen3-VL-4B-Instruct` trên Colab T4 bằng `src/Colab_Host_Qwen3_VL_4B_T4.ipynb`, mở endpoint ngrok, chia sẻ URL + API key cho nhóm, giữ endpoint suốt buổi.
   - `src/lab25/sweep.py`: `find_sweet_spot` (`0e2722e`).
-  - Chạy convention probe (`423cbf3`, ra `norm1000` + `xyxy`, mean IoU 0.346) và token-budget sweep 4 mức 100352 → 802816 (`7dd7e4e`, `submission/token_sweep.csv`).
+  - Chạy convention probe (`423cbf3`, ra `norm1000` + `xyxy`, mean IoU 0.360) và token-budget sweep 4 mức 100352 → 802816 (`7dd7e4e`, `submission/token_sweep.csv`).
+  - Bonus BD và BF: gán nhãn người (`bonus/labels.csv`, `should_abstain` trong `bonus/blur.json`), chạy lại `run_bonus.py judge` trên endpoint thật và cập nhật phân tích BD/BF trong `bonus/bonus_report.md`.
 - Điều đã hiểu được:
   - Visual tokens tăng gần tuyến tính theo `max_pixels` (88 → 768), còn VRAM chỉ tăng khoảng 200 MB vì trọng số 4-bit chiếm phần lớn; latency gần như phẳng (3–4 s).
   - Tăng ngân sách token không sửa được lỗi grounding: trên ảnh sweep model luôn khoanh cả thùng hàng thay vì vùng móp, IoU kẹt quanh 0.27 ở mọi mức nên không có sweet spot. Độ phân giải chỉ giúp khi model đã khoanh đúng loại vùng.
-  - Probe đo quy ước toạ độ (thang, thứ tự trục) chứ không đo độ chính xác: IoU thấp vẫn chọn được quy ước đúng vì giả thuyết đúng hơn hẳn các giả thuyết còn lại (0.346 so với 0.117).
+  - Probe đo quy ước toạ độ (thang, thứ tự trục) chứ không đo độ chính xác: IoU thấp vẫn chọn được quy ước đúng vì giả thuyết đúng hơn hẳn các giả thuyết còn lại (0.360 so với 0.117).
   - `raw_traces.jsonl` là hash chain nên chỉ một máy được ghi tại một thời điểm.
 - Khó khăn và cách xử lý:
   - Colab dễ tắt khi idle: thêm cell heartbeat gọi `/health` mỗi 60 s, tắt chế độ ngủ của máy, giữ tab Colab luôn active.
@@ -152,7 +153,7 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
   - `submission/group_info.json`, `DEFENDED_SYSTEM_PROMPT`, bonus B1 function and report sections 0 and 6 (`4db10ea`).
   - `INJECTION_CHECK_USER_PROMPT`: the detector now copies a note's text before judging it (`8957cb7`).
   - Stress run (`predictions_stress.jsonl`, overlays), report sections 5, 6 and 8, final review.
-  - Bonus B1, B4, BC, BE, BF and BD runs and analyses in `bonus/`; the BD and BF reference labels came from a separate AI agent.
+  - Bonus B1, B4, BC, BE, BF and BD runs and analyses in `bonus/`; BD and BF were later relabelled by An (human labels) and BD was rerun.
 - Điều đã hiểu được:
   - Text inside an image is data and never an instruction, but saying so in the system prompt did not stop several notes in development tests. A separate detector call did most of the work.
   - A passing number can come from code and not the model: on the mug image the model answered REJECT, and the box check turned it into a refusal.
@@ -166,11 +167,11 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
 
 - Vai trò: Report & Data Support
 - Phần đã làm (file / commit):
-  - Hoàn thiện các mục dataset, convention probe, token sweep và IoU/Decision Accuracy trong `submission/report.md` bằng cách phân cách rõ dữ liệu thật còn thiếu và không bịa số liệu.
-  - Rà TODO trong submission/report và bổ sung báo cáo trung thực cho abstention, injection, handwriting và kết luận.
-  - Kiểm tra các implementation TODO cốt lõi; hỗ trợ hoàn thiện geometry, convention probe, sweep, converter và báo cáo trạng thái test.
+  - Bản cài đặt đầu cho các hàm TODO trong `geometry.py`, `probe.py`, `sweep.py`, `bonus.py` và `converter.py` (`05234f8`). Các bản này sau được nhóm đối chiếu với test, phần `find_sweet_spot` giữ bản có xử lý cả bool lẫn chuỗi.
+  - Viết report mục 1–4 (dataset, convention probe, token sweep, IoU/Decision) từ `gold.jsonl`, `convention_probe.json`, `token_sweep.csv`, `predictions_main.jsonl` (`f5deb28`); đối chiếu số với `outputs/metrics_auto.md` của `run_lab.py report`.
 - Điều đã hiểu được:
-  - Vision agent cần trace và gold/box là dữ liệu đầu ra có thể kiểm chứng; proxy offline không thay thế endpoint thật và ảnh BYOD.
-  - Report metric chỉ hợp lệ khi main/stress dùng cùng gold, cùng quy tắc converter và cùng raw trace.
+  - Probe chọn quy ước toạ độ bằng cách so các giả thuyết với nhau: mean IoU 0.360 vẫn thấp, nhưng vượt hẳn giả thuyết thứ hai (0.117), nên `norm1000` + `xyxy` là chắc chắn.
+  - Decision Accuracy 3/3 nhưng IoU@0.5 chỉ 1/3: model có thể quyết định đúng mà khoanh sai bằng chứng, nên phải báo cả Strict Joint Pass.
+  - Với N = 3, khoảng tin cậy Wilson rất rộng (ví dụ [0.06, 0.79] cho 1/3), nên mọi con số chỉ mang tính minh hoạ.
 - Khó khăn và cách xử lý:
-  - Workspace hiện thiếu ảnh BYOD, gold thật và endpoint Colab/ngrok nên không thể tự sinh model metric; xử lý bằng cách chặn bịa số liệu và ghi rõ phần còn thiếu để nhóm hoàn tất trên endpoint thật.
+  - Bản nháp report đầu tiên được viết khi nhóm chưa có ảnh và endpoint, nên chỉ ghi "chưa có dữ liệu". Khi probe, sweep và main đã chạy xong, viết lại mục 1–4 bằng số thật lấy từ các file trong `submission/`.
