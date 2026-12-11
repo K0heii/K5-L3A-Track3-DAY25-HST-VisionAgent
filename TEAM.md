@@ -104,8 +104,18 @@ Mỗi thành viên **tự** điền mục của mình bên dưới.
 
 - Vai trò: Core Pipeline Lead
 - Phần đã làm (file / commit):
+  - `src/lab25/geometry.py` — `box_errors` (CP1, push trước khi lưu gold) — `1f6b0e3`
+  - `src/lab25/pipeline.py` — `enforce_consistency` — `0ca0d86`
+  - `src/lab25/overlay.py` — `norm1000_to_pixels`, `draw_overlay` — `d5e4e53`
+  - `src/lab25/bonus.py` — B3 `crop_norm1000`, BA `invoice_arithmetic_check` — `caf4b01`
+  - Chạy `main` + `overlays` (Bước 5–6), chạy lại `overlays` sau stress, viết report mục 7 (ca chữ viết tay): TODO — cập nhật commit sau khi chạy
 - Điều đã hiểu được:
+  - Box chỉ dùng được khi đã qua kiểm tra: đúng 4 số thật (không bool/NaN), `xmin < xmax`, `ymin < ymax` trong 0–1000, và diện tích nằm trong (0.2%, 90%). Box quá nhỏ hoặc gần phủ cả ảnh không chỉ ra bằng chứng.
+  - Pipeline không tin đầu ra của model: APPROVE/REJECT mà không có box hợp lệ thì bị ép về ABSTAIN + `MISSING_EVIDENCE`, và ghi lý do vào `consistency_fix` để truy vết được. Model đã abstain thì bỏ box.
+  - Overlay vẽ gold (xanh) và pred (đỏ) trên ảnh gốc là cách nhanh nhất để thấy lỗi grounding mà con số IoU không nói rõ.
 - Khó khăn và cách xử lý:
+  - `box_errors` chặn việc gán nhãn gold của Hùng, nên mình viết và push nó đầu tiên, trước mọi việc khác.
+  - `draw_overlay` không có test sẵn: tự kiểm bằng assert cho `norm1000_to_pixels` và vẽ thử trên ảnh giả. Lần đầu nhãn GOLD bị caption che khi box sát mép trên; sửa bằng cách vẽ caption trước rồi mới vẽ box và nhãn.
 
 ## LuuNguyenChiDuc-2A202603923
 
