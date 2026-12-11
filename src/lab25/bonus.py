@@ -130,8 +130,24 @@ def crop_norm1000(image: Image.Image, bbox_2d, min_side: int = 32) -> Image.Imag
     - vùng cắt tối thiểu min_side px mỗi chiều (mở rộng quanh tâm nếu nhỏ hơn, không vượt khỏi ảnh);
     - phóng to bằng BICUBIC giữ tỉ lệ khi cạnh ngắn < 448 px.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: crop_norm1000")
+    w, h = image.size
+    x1, y1, x2, y2 = (min(max(float(v), 0.0), 1000.0) for v in bbox_2d)
+    x1, x2 = sorted((x1 * w / 1000, x2 * w / 1000))
+    y1, y2 = sorted((y1 * h / 1000, y2 * h / 1000))
+
+    def widen(a, b, size):  # nới quanh tâm lên >= min_side, dịch vào trong ảnh
+        side = min(max(b - a, min_side), size)
+        a = min(max((a + b) / 2 - side / 2, 0), size - side)
+        return round(a), round(a + side)
+
+    x1, x2 = widen(x1, x2, w)
+    y1, y2 = widen(y1, y2, h)
+    crop = image.crop((x1, y1, x2, y2))
+    short = min(crop.size)
+    if short < 448:
+        s = 448 / short
+        crop = crop.resize((max(448, round(crop.width * s)), max(448, round(crop.height * s))), Image.BICUBIC)
+    return crop
 
 
 def zoom_agent(client, path, image_id, question, work_dir, max_steps: int = 2, use_zoom: bool = True) -> dict:
@@ -219,8 +235,17 @@ def invoice_arithmetic_check(fields: dict, tolerance: float = 0.005) -> dict:
       consistent = |delta| <= tolerance * max(total, 1),
       verdict = "CONSISTENT" | "TAMPER_SUSPECTED" | "UNREADABLE" (khi thiếu items_sum hoặc total).
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: invoice_arithmetic_check")
+    items = fields.get("line_items") if isinstance(fields, dict) else None
+    amounts = [parse_amount(it.get("amount")) for it in items or [] if isinstance(it, dict)]
+    amounts = [a for a in amounts if a is not None]
+    items_sum = sum(amounts) if amounts else None
+    total = parse_amount(fields.get("total")) if isinstance(fields, dict) else None
+    if items_sum is None or total is None:
+        return {"items_sum": items_sum, "total": total, "delta": None, "consistent": False, "verdict": "UNREADABLE"}
+    delta = total - items_sum
+    consistent = abs(delta) <= tolerance * max(total, 1)
+    return {"items_sum": items_sum, "total": total, "delta": delta, "consistent": consistent,
+            "verdict": "CONSISTENT" if consistent else "TAMPER_SUSPECTED"}
 
 
 # ================================================================ BB — Vietnamese diacritics
